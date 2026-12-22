@@ -4,17 +4,16 @@ import { FormEvent, KeyboardEvent, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-type Provider = "OpenAI" | "Anthropic" | "OpenRouter";
 type Message = {
   id: number;
   role: "user" | "assistant";
   content: string;
 };
 
-const providerDetails: Record<Provider, { label: string; model: string; icon: string }> = {
-  OpenAI: { label: "OpenAI", model: "GPT-4o mini", icon: "✳" },
-  Anthropic: { label: "Anthropic", model: "Claude", icon: "◈" },
-  OpenRouter: { label: "Open source", model: "OpenRouter / free models", icon: "⌘" },
+const openRouterDetails = {
+  label: "Open source",
+  model: "OpenRouter / free models",
+  icon: "⌘",
 };
 
 const suggestions = [
@@ -25,12 +24,10 @@ const suggestions = [
 ];
 
 export default function Home() {
-  const [provider, setProvider] = useState<Provider>("OpenAI");
   const [messages, setMessages] = useState<Message[]>([]);
   const [prompt, setPrompt] = useState("");
   const [isSending, setIsSending] = useState(false);
 
-  console.log("Current messages:", isSending);
   async function sendMessage(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
     const text = prompt.trim();
@@ -59,7 +56,7 @@ export default function Home() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: text, provider, options: {} }),
+        body: JSON.stringify({ prompt: text, options: {} }),
       });
 
       if (!response.ok || !response.body) {
@@ -100,11 +97,7 @@ export default function Home() {
     } catch (error) {
       const detail =
         error instanceof Error ? error.message : "Something went wrong while connecting.";
-      updateAssistant(
-        provider === "OpenRouter"
-          ? "Open-source models need an OpenRouter provider configured on the backend."
-          : `Couldn't get a response: ${detail}`,
-      );
+      updateAssistant(`Couldn't get a response: ${detail}`);
     } finally {
       setIsSending(false);
     }
@@ -120,8 +113,6 @@ export default function Home() {
   function startNewChat() {
     if (!isSending) setMessages([]);
   }
-
-  const selectedProvider = providerDetails[provider];
 
   return (
     <main className="chat-shell">
@@ -175,18 +166,9 @@ export default function Home() {
             <span className="brand-mark">o</span> onroute
           </div>
           <div className="provider-picker">
-            <span className="provider-icon" aria-hidden="true">{selectedProvider.icon}</span>
-            <select
-              aria-label="Choose AI provider"
-              onChange={(event) => setProvider(event.target.value as Provider)}
-              value={provider}
-            >
-              <option value="OpenAI">OpenAI</option>
-              <option value="Anthropic">Anthropic</option>
-              <option value="OpenRouter">Open source · OpenRouter</option>
-            </select>
-            <span className="model-name">{selectedProvider.model}</span>
-            <span className="chevron" aria-hidden="true">⌄</span>
+            <span className="provider-icon" aria-hidden="true">{openRouterDetails.icon}</span>
+            <span>Open source · OpenRouter</span>
+            <span className="model-name">{openRouterDetails.model}</span>
           </div>
           <button className="share-button" type="button" onClick={startNewChat}>
             <span aria-hidden="true">↗</span> New chat
@@ -224,13 +206,13 @@ export default function Home() {
               {messages.map((message) => (
                 <article className={`message message-${message.role}`} key={message.id}>
                   <div className={`message-avatar message-avatar-${message.role}`}>
-                    {message.role === "user" ? "M" : selectedProvider.icon}
+                    {message.role === "user" ? "M" : openRouterDetails.icon}
                   </div>
                   <div className="message-content">
                     <div className="message-heading">
-                      <strong>{message.role === "user" ? "You" : selectedProvider.label}</strong>
+                      <strong>{message.role === "user" ? "You" : openRouterDetails.label}</strong>
                       {message.role === "assistant" && (
-                        <span className="message-model">{selectedProvider.model}</span>
+                        <span className="message-model">{openRouterDetails.model}</span>
                       )}
                     </div>
                     {message.role === "assistant" && message.content ? (

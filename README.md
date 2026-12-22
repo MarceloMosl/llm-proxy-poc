@@ -23,11 +23,11 @@ npm install
 Create `backend/.env`:
 
 ```env
-OPENAI_API_KEY=your_openrouter_api_key
+OPENROUTER_API_KEY=your_openrouter_api_key
 PORT=3000
 ```
 
-The backend's OpenAI-compatible client currently connects to OpenRouter, so `OPENAI_API_KEY` should contain an OpenRouter API key.
+The backend uses OpenRouter's OpenAI-compatible API and the `openrouter/free` model route.
 
 Create `frontend/.env.local`:
 
@@ -60,26 +60,21 @@ Open [http://localhost:3001](http://localhost:3001). The frontend proxies chat r
 ```json
 {
   "prompt": "Explain server-sent events",
-  "provider": "OpenAI",
   "options": {}
 }
 ```
 
-The endpoint responds as an SSE stream. Text chunks use the `data` event with a JSON `delta` property; the final event contains `"done": true`.
+The endpoint responds as an SSE stream. Text chunks use the `data` event with a JSON `delta` property; the final event contains `"done": true`. OpenRouter provider fallback is enabled, so it can route around an upstream provider that returns HTTP 429. If the client disconnects during generation, the backend aborts the upstream request.
 
 To try the backend directly:
 
 ```bash
 curl -N http://localhost:3000/api/chat \
   -H "Content-Type: application/json" \
-  -d '{"prompt":"Explain server-sent events","provider":"OpenAI","options":{}}'
+  -d '{"prompt":"Explain server-sent events","options":{}}'
 ```
 
-## Current provider status
-
-- **OpenAI**: currently uses OpenRouter's OpenAI-compatible API and the `openrouter/free` model route.
-- **Anthropic**: currently returns a placeholder response; a live Anthropic API integration is not implemented yet.
-- **Open source / OpenRouter**: visible in the frontend selector, but not yet handled by the backend as a provider.
+OpenRouter is the only supported provider.
 
 ## Useful commands
 
